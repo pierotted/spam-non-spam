@@ -119,6 +119,51 @@
           expected: "spam",
         },
         {
+          name: "Repeated uppercase letter E spam with 'great'",
+          input: "EEEEEEEEEEEEEEEEEEEE great",
+          expected: "spam",
+        },
+        {
+          name: "Spaced single-letter e spam with 'great'",
+          input: "e e e e e great",
+          expected: "spam",
+        },
+        {
+          name: "Repeated lowercase eeee with 'great'",
+          input: "eeee great",
+          expected: "spam",
+        },
+        {
+          name: "Repeated identical words spam",
+          input: "great great great great",
+          expected: "spam",
+        },
+        {
+          name: "Keyboard mash gibberish with 'great'",
+          input: "asdfghjklqwert great",
+          expected: "spam",
+        },
+        {
+          name: "Account locked + unusual sign-in phishing",
+          input: "Action required: your Microsoft account has been locked due to unusual sign-in. Confirm your identity immediately.",
+          expected: "spam",
+        },
+        {
+          name: "Package delivery / customs fee phishing",
+          input: "Your parcel is held due to a redelivery fee. Update your payment at http://usps-redelivery-fee.xyz/parcel",
+          expected: "spam",
+        },
+        {
+          name: "DocuSign / MFA phishing link",
+          input: "https://docusign-auth-verify.top/mfa",
+          expected: "spam",
+        },
+        {
+          name: "Crypto wallet seed phrase phishing",
+          input: "Security alert: enter your seed phrase to avoid suspension of your wallet.",
+          expected: "spam",
+        },
+        {
           name: "Empty input returns null",
           input: "   ",
           expected: null,

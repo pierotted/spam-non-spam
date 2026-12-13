@@ -26,6 +26,7 @@
     "xyz", "top", "click", "loan", "gq", "tk", "ml", "cf", "ga",
     "work", "buzz", "icu", "vip", "win", "bid", "surf", "rest",
     "club", "fit", "cam", "monster", "quest", "sbs", "cfd",
+    "pw", "su",
   ]);
 
   const URL_SHORTENERS = new Set([
@@ -44,9 +45,12 @@
 
   const IMPERSONATED_BRANDS = [
     "paypal", "microsoft", "apple", "amazon", "google", "netflix",
-    "chase", "wellsfargo", "bankofamerica", "citibank", "irs", "usps",
-    "fedex", "dhl", "ups", "coinbase", "binance", "metamask",
-    "outlook", "office365", "instagram", "facebook", "whatsapp",
+    "chase", "wellsfargo", "bankofamerica", "citibank", "americanexpress",
+    "amex", "hsbc", "barclays", "capitalone", "irs", "hmrc",
+    "usps", "fedex", "dhl", "ups", "coinbase", "binance", "metamask",
+    "outlook", "office365", "icloud", "yahoo", "docusign", "dropbox",
+    "adobe", "linkedin", "steam", "discord", "roblox", "venmo",
+    "zelle", "cashapp", "instagram", "facebook", "whatsapp",
   ];
 
   // Weighted log-odds vocabulary for Naive Bayes style token scoring.
@@ -93,10 +97,57 @@
     "miracle": 1.8,
     "enlargement": 2.4,
     "passwords": 1.2,
+    "password": 0.9,
+    "passcode": 1.6,
     "ssn": 2.2,
     "kyc": 1.3,
     "tax": 0.6,
     "refund": 1.0,
+    "phishing": 2.0,
+    "credential": 1.7,
+    "credentials": 1.8,
+    "locked": 1.5,
+    "restricted": 1.3,
+    "deactivated": 1.7,
+    "termination": 1.6,
+    "closure": 1.4,
+    "reactivate": 1.7,
+    "reinstate": 1.7,
+    "authenticate": 1.4,
+    "reauthenticate": 1.9,
+    "otp": 1.5,
+    "mfa": 1.1,
+    "2fa": 1.1,
+    "pin": 1.1,
+    "cvv": 2.2,
+    "iban": 1.6,
+    "routing": 1.2,
+    "irs": 1.4,
+    "hmrc": 1.5,
+    "customs": 1.3,
+    "parcel": 1.1,
+    "redelivery": 1.6,
+    "overdue": 1.4,
+    "unpaid": 1.5,
+    "arrears": 1.6,
+    "subpoena": 2.1,
+    "warrant": 1.8,
+    "lawsuit": 1.7,
+    "penalty": 1.4,
+    "breach": 1.4,
+    "malware": 1.8,
+    "ransomware": 2.0,
+    "quarantined": 1.6,
+    "quarantine": 1.4,
+    "helpdesk": 1.0,
+    "webmail": 1.3,
+    "docusign": 1.1,
+    "seedphrase": 2.3,
+    "mnemonic": 2.0,
+    "walletconnect": 1.9,
+    "payout": 1.5,
+    "remittance": 1.6,
+    "kindly": 0.7,
 
     // Mild / promotional / borderline tokens
     "unsubscribe": 0.9,
@@ -195,6 +246,36 @@
     "gift card": 1.8,
     "reset password": 0.9,
     "social security": 2.3,
+    "account locked": 2.3,
+    "account restricted": 2.2,
+    "account deactivated": 2.3,
+    "confirm identity": 2.1,
+    "confirm your": 1.4,
+    "verify identity": 2.1,
+    "update payment": 1.9,
+    "payment failed": 1.9,
+    "payment declined": 1.9,
+    "billing issue": 1.8,
+    "delivery failed": 1.7,
+    "package held": 1.9,
+    "customs fee": 2.1,
+    "redelivery fee": 2.1,
+    "security alert": 1.7,
+    "suspicious activity": 1.8,
+    "unusual sign-in": 1.8,
+    "password expired": 1.9,
+    "avoid suspension": 2.2,
+    "avoid closure": 2.2,
+    "action required": 1.7,
+    "immediate action": 1.9,
+    "seed phrase": 2.5,
+    "recovery phrase": 2.4,
+    "private key": 2.2,
+    "invoice overdue": 1.8,
+    "unpaid balance": 1.8,
+    "click below": 1.4,
+    "sign in": 0.6,
+    "log in": 0.5,
     "flash sale": 1.2,
     "special offer": 1.1,
     "opt out": 1.0,
@@ -372,6 +453,9 @@
       "login", "signin", "verify", "secure", "update", "suspend",
       "claim", "prize", "winner", "free", "gift", "bonus",
       "wallet", "airdrop", "confirm", "password", "billing", "invoice",
+      "auth", "authenticate", "locked", "unlock", "reactivate", "recover",
+      "recovery", "credential", "mfa", "otp", "webmail", "helpdesk",
+      "parcel", "delivery", "customs", "refund", "kyc", "seed",
     ];
     const matchedUrlTerms = suspiciousUrlTerms.filter((t) =>
       new RegExp(`(^|[^a-z])${t}([^a-z]|$)`, "i").test(fullLower)
@@ -464,9 +548,9 @@
     let delta = 0;
 
     // 1. Urgency & coercion
-    const urgencyMatches = text.match(/\b(urgent|immediately|within\s+\d+\s+hours|act\s+now|final\s+warning|account\s+(?:has\s+been\s+)?suspended|unauthorized\s+(?:login|access)|legal\s+action|expires?\s+(?:today|soon|in\s+\d+))\b/gi);
+    const urgencyMatches = text.match(/\b(urgent|immediately|within\s+\d+\s+hours|act\s+now|final\s+warning|action\s+required|immediate\s+action|avoid\s+(?:account\s+)?(?:suspension|closure|termination)|account\s+(?:has\s+been\s+|will\s+be\s+)?(?:suspended|locked|restricted|deactivated|closed)|unauthorized\s+(?:login|access)|unusual\s+sign[\s-]in|suspicious\s+activity|security\s+alert|password\s+(?:has\s+)?expired|legal\s+action|expires?\s+(?:today|soon|in\s+\d+))\b/gi);
     if (urgencyMatches && urgencyMatches.length > 0) {
-      const pts = Math.min(34, urgencyMatches.length * 16);
+      const pts = Math.min(38, urgencyMatches.length * 16);
       delta += pts;
       signals.push({
         text: `Uses high-urgency or threat language ("${urgencyMatches[0]}")`,
@@ -487,13 +571,25 @@
       });
     }
 
-    // 3. Credential / sensitive info solicitation
-    const credMatches = text.match(/\b(verify\s+your\s+(?:account|identity|password|details)|confirm\s+your\s+(?:bank|card|identity)|reply\s+with\s+your\s+(?:bank|password|ssn)|social\s+security\s+number|gift\s+cards?)\b/gi);
+    // 3. Credential / sensitive info / payment solicitation
+    const credMatches = text.match(/\b(verify\s+your\s+(?:account|identity|password|details|email|wallet|login)|confirm\s+your\s+(?:bank|card|identity|account|login|payment)|update\s+your\s+(?:payment|billing|card|account)|enter\s+your\s+(?:password|pin|otp|seed\s+phrase)|reply\s+with\s+your\s+(?:bank|password|ssn)|social\s+security\s+number|seed\s+phrase|recovery\s+phrase|private\s+key|cvv|routing\s+number|gift\s+cards?)\b/gi);
     if (credMatches && credMatches.length > 0) {
-      const pts = Math.min(38, 22 + (credMatches.length - 1) * 10);
+      const pts = Math.min(42, 24 + (credMatches.length - 1) * 10);
       delta += pts;
       signals.push({
         text: `Requests sensitive credentials or financial verification ("${credMatches[0]}")`,
+        weight: pts,
+        kind: "spam",
+      });
+    }
+
+    // 3b. Delivery, customs, invoice, or billing phishing lures
+    const lureMatches = text.match(/\b((?:package|parcel)\s+(?:is\s+)?held|delivery\s+(?:failed|attempt)|(?:customs|redelivery)\s+fee|payment\s+(?:failed|declined)|billing\s+issue|invoice\s+overdue|unpaid\s+balance|tax\s+refund)\b/gi);
+    if (lureMatches && lureMatches.length > 0) {
+      const pts = Math.min(36, 20 + (lureMatches.length - 1) * 10);
+      delta += pts;
+      signals.push({
+        text: `Uses common phishing lure ("${lureMatches[0]}")`,
         weight: pts,
         kind: "spam",
       });
@@ -535,13 +631,38 @@
       });
     }
 
+    // 6b. Repeated characters, single-letter flooding, repeated words, or keyboard-mash gibberish
+    const plainText = text.replace(/\bhttps?:\/\/[^\s<>"')\]]+/gi, " ").trim();
+    const repeatedCharRuns = plainText.match(/([a-zA-Z])\1{3,}/g) || [];
+    const longestRun = repeatedCharRuns.reduce((max, run) => Math.max(max, run.length), 0);
+    const singleLetters = (plainText.match(/\b[a-zA-Z]\b/g) || []).filter((c) => !/^[aiAI]$/.test(c));
+    const repeatedWords = plainText.match(/\b([a-zA-Z]{2,})\b(?:\s+\1\b){2,}/gi) || [];
+    const gibberishWords = plainText.match(/\b[a-z]*[bcdfghjklmnpqrstvwxyz]{6,}[a-z]*\b/gi) || [];
+
+    if (
+      longestRun >= 5 ||
+      repeatedCharRuns.length >= 2 ||
+      (longestRun >= 4 && plainText.replace(/\s+/g, "").length <= 24) ||
+      singleLetters.length >= 3 ||
+      /\b([a-zA-Z])\b(?:\s+\1\b){2,}/i.test(plainText) ||
+      repeatedWords.length >= 1 ||
+      gibberishWords.length >= 1
+    ) {
+      delta += 52;
+      signals.push({
+        text: "Contains repeated-character flooding, word repetition, or gibberish text",
+        weight: 52,
+        kind: "spam",
+      });
+    }
+
     // 7. Promotional / Graymail / Bulk Marketing signals (push toward Borderline / Yellow)
     const promoMatches = text.match(/\b(unsubscribe|opt[\s-]out|flash\s+sale|\d+%\s+off|promo\s+code|coupon\s+code|newsletter|view\s+in\s+(?:your\s+)?browser|special\s+offer|shop\s+now|limited\s+spots|book\s+a\s+(?:quick\s+)?demo|reply\s+stop)\b/gi);
     let hasPromoOnly = false;
     if (promoMatches && promoMatches.length > 0) {
       const pts = Math.min(26, 14 + (promoMatches.length - 1) * 6);
       delta += pts;
-      hasPromoOnly = !urgencyMatches && !baitMatches && !credMatches;
+      hasPromoOnly = !urgencyMatches && !baitMatches && !credMatches && !lureMatches;
       signals.push({
         text: `Promotional or bulk-marketing phrasing ("${promoMatches[0]}")`,
         weight: pts,
@@ -561,7 +682,7 @@
       });
     }
 
-    return { delta, signals, hasPromoOnly, hasHardSpamSignals: Boolean(urgencyMatches || baitMatches || credMatches) };
+    return { delta, signals, hasPromoOnly, hasHardSpamSignals: Boolean(urgencyMatches || baitMatches || credMatches || lureMatches) };
   }
 
   /**
