@@ -85,6 +85,27 @@ body {
     linear-gradient(135deg, #f87171 0%, #ef4444 45%, #b91c1c 100%);
 }
 
+.bg-nyan {
+  background: linear-gradient(
+    125deg,
+    #ff3b30 0%,
+    #ff9500 18%,
+    #ffcc00 34%,
+    #34c759 52%,
+    #00c7be 68%,
+    #007aff 84%,
+    #af52de 100%
+  );
+  background-size: 220% 220%;
+  animation: rainbowShift 4s ease infinite;
+}
+
+@keyframes rainbowShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
 body[data-verdict="ham"] .bg-ham {
   opacity: 1;
 }
@@ -94,6 +115,10 @@ body[data-verdict="borderline"] .bg-borderline {
 }
 
 body[data-verdict="spam"] .bg-spam {
+  opacity: 1;
+}
+
+body[data-verdict="nyan"] .bg-nyan {
   opacity: 1;
 }
 
@@ -168,6 +193,65 @@ body:not([data-verdict="neutral"]) .bg-orb-2 {
   pointer-events: none;
 }
 
+/* Nyan Cat 10-second flyby Easter Egg */
+.nyan-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.nyan-overlay.is-active {
+  opacity: 1;
+}
+
+.nyan-runner {
+  position: absolute;
+  top: 14%;
+  left: 0;
+  transform: translateX(-280px);
+  will-change: transform;
+}
+
+.nyan-overlay.is-active .nyan-runner {
+  animation: nyanFly 10s linear forwards;
+}
+
+.nyan-bob {
+  will-change: transform;
+}
+
+.nyan-overlay.is-active .nyan-bob {
+  animation: nyanBob 0.38s ease-in-out infinite alternate;
+}
+
+.nyan-svg {
+  width: 220px;
+  height: auto;
+  filter: drop-shadow(0 10px 22px rgba(15, 23, 42, 0.25));
+}
+
+@keyframes nyanFly {
+  0% {
+    transform: translateX(-280px);
+  }
+  100% {
+    transform: translateX(calc(100vw + 60px));
+  }
+}
+
+@keyframes nyanBob {
+  0% {
+    transform: translateY(-7px) rotate(-1.5deg);
+  }
+  100% {
+    transform: translateY(7px) rotate(1.5deg);
+  }
+}
+
 .page {
   position: relative;
   z-index: 1;
@@ -233,21 +317,25 @@ body:not([data-verdict="neutral"]) .bg-orb-2 {
 }
 
 body[data-verdict="ham"] .hero,
-body[data-verdict="spam"] .hero {
+body[data-verdict="spam"] .hero,
+body[data-verdict="nyan"] .hero {
   color: #ffffff;
+  text-shadow: 0 2px 12px rgba(15, 23, 42, 0.22);
 }
 
 body[data-verdict="ham"] .tagline,
-body[data-verdict="spam"] .tagline {
+body[data-verdict="spam"] .tagline,
+body[data-verdict="nyan"] .tagline {
   color: rgba(255, 255, 255, 0.92);
 }
 
 body[data-verdict="ham"] .brand-badge,
-body[data-verdict="spam"] .brand-badge {
-  background: rgba(255, 255, 255, 0.22);
-  border-color: rgba(255, 255, 255, 0.45);
+body[data-verdict="spam"] .brand-badge,
+body[data-verdict="nyan"] .brand-badge {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.5);
   color: #ffffff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px rgba(0, 0, 0, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 8px 24px rgba(0, 0, 0, 0.14);
 }
 
 body[data-verdict="borderline"] .hero {

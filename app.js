@@ -19,6 +19,7 @@
   const linksList = document.getElementById("linksList");
   const adviceNote = document.getElementById("adviceNote");
   const sampleChips = document.querySelectorAll(".sample-chip");
+  const nyanOverlay = document.getElementById("nyanOverlay");
 
   const SAMPLES = {
     spam: "CONGRATULATIONS! You have been selected as our $2,500,000 international lottery winner! Click here immediately to claim your prize before it expires in 24 hours: http://claim-prize-now.xyz/verify",
@@ -58,8 +59,42 @@
   };
 
   let debounceTimer = null;
+  let emptyCheckCount = 0;
+  let nyanTimer = null;
+
+  function stopNyanEasterEgg(restoreNeutral) {
+    if (nyanTimer) {
+      clearTimeout(nyanTimer);
+      nyanTimer = null;
+    }
+    if (nyanOverlay) {
+      nyanOverlay.classList.remove("is-active");
+    }
+    if (restoreNeutral && !emailInput.value.trim()) {
+      document.body.setAttribute("data-verdict", "neutral");
+      liveStatusText.textContent = "Ready to scan";
+    }
+  }
+
+  function triggerNyanEasterEgg() {
+    if (nyanTimer) clearTimeout(nyanTimer);
+    document.body.setAttribute("data-verdict", "nyan");
+    liveStatusText.textContent = "Nyan mode!";
+
+    if (nyanOverlay) {
+      nyanOverlay.classList.remove("is-active");
+      void nyanOverlay.offsetWidth;
+      nyanOverlay.classList.add("is-active");
+    }
+
+    nyanTimer = setTimeout(() => {
+      stopNyanEasterEgg(true);
+    }, 10000);
+  }
 
   function resetToNeutral() {
+    stopNyanEasterEgg(false);
+    emptyCheckCount = 0;
     document.body.setAttribute("data-verdict", "neutral");
     explanationCollapse.classList.remove("is-open");
     clearBtn.hidden = true;
@@ -157,12 +192,20 @@
   function runCheckWithPopup() {
     const value = emailInput.value.trim();
     if (!value) {
+      emptyCheckCount += 1;
       barCard.classList.remove("is-shaking");
       void barCard.offsetWidth;
       barCard.classList.add("is-shaking");
       emailInput.focus();
+
+      if (emptyCheckCount >= 10) {
+        emptyCheckCount = 0;
+        triggerNyanEasterEgg();
+      }
       return;
     }
+    emptyCheckCount = 0;
+    stopNyanEasterEgg(false);
     const result = window.EmailClassifier.classify(value);
     renderExplanationBox(result, true);
   }
@@ -173,6 +216,8 @@
       resetToNeutral();
       return;
     }
+    emptyCheckCount = 0;
+    stopNyanEasterEgg(false);
     clearBtn.hidden = false;
     debounceTimer = setTimeout(runPreviewClassification, 180);
   });
