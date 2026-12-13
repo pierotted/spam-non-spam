@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EmailShield — Email &amp; Link Detector</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-verdict="neutral">
+  <!-- Layered backdrops for buttery-smooth opacity cross-fading -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-layer bg-neutral"></div>
+    <div class="bg-layer bg-ham"></div>
+    <div class="bg-layer bg-borderline"></div>
+    <div class="bg-layer bg-spam"></div>
+    <div class="bg-mesh-grid"></div>
+    <div class="bg-orb bg-orb-1"></div>
+    <div class="bg-orb bg-orb-2"></div>
+    <div class="bg-orb bg-orb-3"></div>
+  </div>
+  <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
+
+  <main class="page">
+    <header class="hero">
+      <div class="brand-badge">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+        <span>EmailShield</span>
+        <svg class="winter-holly" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 13c-1.8-2.8-5-4-7.5-2.6 1 2.4.3 4.8-1.5 6.4 2.7 1.1 5.6.2 7.5-1.8" fill="#15803d" opacity="0.85"/>
+          <path d="M12 13c1.8-2.8 5-4 7.5-2.6-1 2.4-.3 4.8 1.5 6.4-2.7 1.1-5.6.2-7.5-1.8" fill="#16a34a" opacity="0.85"/>
+          <circle cx="10.7" cy="14.6" r="1.55" fill="#dc2626"/>
+          <circle cx="13.4" cy="14.8" r="1.55" fill="#ef4444"/>
+          <circle cx="12" cy="12.6" r="1.45" fill="#b91c1c"/>
+        </svg>
+      </div>
+      <h1>Check any email or link</h1>
+      <p class="tagline">
+        Paste an email message or link below and click <strong>Check</strong> to inspect why it's safe, borderline, or spam.
+      </p>
+    </header>
+
+    <!-- Box 1: Single long Spotlight-style glass bar + quick controls -->
+    <section class="glass-shell bar-card" aria-label="Email and link input">
+      <div class="winter-frost-cap" aria-hidden="true">
+        <svg viewBox="0 0 800 22" preserveAspectRatio="none">
+          <path d="M24,22 C60,7 118,16 175,9 C232,2 285,15 350,8 C415,1 468,14 535,7 C605,1 665,15 725,8 C755,5 776,12 786,22 L786,0 L24,0 Z" fill="rgba(255,255,255,0.58)"/>
+        </svg>
+      </div>
+      <form id="checkerForm" class="spotlight-bar" novalidate>
+        <span class="search-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="3"/>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+          </svg>
+        </span>
+
+        <label for="emailInput" class="sr-only">Enter email link or email message</label>
+        <textarea
+          id="emailInput"
+          class="single-bar-input"
+          rows="1"
+          placeholder="Paste an email link (https://...) or email message..."
+          spellcheck="false"
+          autocomplete="off"
+        ></textarea>
+
+        <div class="inline-controls">
+          <button type="button" id="clearBtn" class="icon-clear-btn" aria-label="Clear input" title="Clear (Esc)" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18"/>
+              <path d="m6 6 12 12"/>
+            </svg>
+          </button>
+          <button type="submit" id="analyzeBtn" class="pill-check-btn">Check</button>
+        </div>
+      </form>
+
+      <div class="bar-footer-row">
+        <div class="samples-row" aria-label="Quick examples">
+          <span class="samples-label">Try:</span>
+          <button type="button" class="sample-chip" data-sample="safe">Safe email</button>
+          <button type="button" class="sample-chip" data-sample="borderline">Borderline promo</button>
+          <button type="button" class="sample-chip" data-sample="spam">Spam email</button>
+          <button type="button" class="sample-chip" data-sample="phishing-link">Phishing link</button>
+        </div>
+
+        <div id="liveStatusPill" class="live-status-pill" aria-live="polite">
+          <span class="status-pulse" aria-hidden="true"></span>
+          <span id="liveStatusText">Ready to scan</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Box 2: Dedicated glass pop-up card beneath Box 1 opened on Check -->
+    <section id="explanationCollapse" class="explanation-collapse" aria-live="polite" aria-label="Detailed analysis">
+      <div class="explanation-collapse-inner">
+        <div id="explanationCard" class="glass-shell explanation-card">
+          <div class="result-header">
+            <div class="verdict-group">
+              <span id="verdictBadge" class="verdict-badge">Safe</span>
+              <div>
+                <h2 id="verdictTitle" class="verdict-title">Why this looks safe</h2>
+                <p id="verdictSubtitle" class="verdict-subtitle"></p>
+              </div>
+            </div>
+
+            <div class="meta-group">
+              <span id="inputTypeBadge" class="glass-tag">Message</span>
+              <div class="glass-tag score-tag">
+                <span>Risk</span>
+                <strong id="scoreValue">0%</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="meter-track" aria-hidden="true">
+            <div id="meterFill" class="meter-fill"></div>
+          </div>
+
+          <div class="reasons-heading">Key signals detected</div>
+          <ul id="reasonsList" class="reasons-list"></ul>
+
+          <div id="linksSection" class="links-section" hidden>
+            <span class="links-label">Links inspected:</span>
+            <div id="linksList" class="links-list"></div>
+          </div>
+
+          <p id="adviceNote" class="advice-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-grid" aria-label="How EmailShield color signals work">
+      <div class="guide-pill">
+        <span class="guide-dot dot-green" aria-hidden="true"></span>
+        <div>
+          <strong>Green · Not Spam</strong>
+          <span>Normal email or trusted link</span>
+        </div>
+      </div>
+      <div class="guide-pill">
+        <span class="guide-dot dot-yellow" aria-hidden="true"></span>
+        <div>
+          <strong>Yellow · Borderline</strong>
+          <span>Promos, ads, or unverified links</span>
+        </div>
+      </div>
+      <div class="guide-pill">
+        <span class="guide-dot dot-red" aria-hidden="true"></span>
+        <div>
+          <strong>Red · Spam</strong>
+          <span>Scams, phishing, or risky links</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="classifier.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
